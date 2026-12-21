@@ -13,13 +13,14 @@ import org.junit.Test;
 /**
  * A test of the {@link LatestSnapshotURLMojo}.
  */
-@Ignore // Maven Central has changed domains and is no longer hosting SNAPSHOTS
+@Ignore // Needs network access and a third-party snapshot that will eventually be removed; run it manually
 public class LatestSnapshotURLMojoTest extends BetterAbstractMojoTestCase {
 
     /**
      * The output we expect to see in our logging.
      */
-    private static final String EXPECTED_VALUE = "Setting System property (snapshot.url = https://s01.oss.sonatype";
+    private static final String EXPECTED_VALUE =
+            "Setting System property (snapshot.url = https://central.sonatype.com/repository/maven-snapshots/";
 
     /**
      * The POM file being used by the tests.
@@ -34,8 +35,8 @@ public class LatestSnapshotURLMojoTest extends BetterAbstractMojoTestCase {
     @Test
     public void testMojoGoal() throws Exception {
         final Properties props = getProperties(LatestSnapshotURLMojo.Config.SNAPSHOT_ARTIFACT,
-                "cantaloupe-auth-delegate", LatestSnapshotURLMojo.Config.SNAPSHOT_GROUP, "edu.ucla.library",
-                LatestSnapshotURLMojo.Config.SNAPSHOT_VERSION, "0.0.1-SNAPSHOT");
+                "vertx-core", LatestSnapshotURLMojo.Config.SNAPSHOT_GROUP, "io.vertx",
+                LatestSnapshotURLMojo.Config.SNAPSHOT_VERSION, "5.3.0-SNAPSHOT");
         final ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
         final PrintStream standardErrorStream = System.err;
 

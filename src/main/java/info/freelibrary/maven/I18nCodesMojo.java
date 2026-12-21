@@ -50,7 +50,7 @@ import java.util.stream.Stream;
  * be referenced. The codes are then used to retrieve textual messages from resource bundles. The benefit of this is the
  * code can be generic, but the actual text from the pre-configured message file will be displayed in the IDE.
  */
-@Mojo(name = MojoNames.GENERATE_CODES, defaultPhase = LifecyclePhase.PROCESS_SOURCES,
+@Mojo(name = MojoNames.GENERATE_CODES, threadSafe = true, defaultPhase = LifecyclePhase.PROCESS_SOURCES,
   requiresDependencyResolution = ResolutionScope.COMPILE)
 @SuppressWarnings({PMD.EXCESSIVE_IMPORTS})
 public class I18nCodesMojo extends AbstractMojo {

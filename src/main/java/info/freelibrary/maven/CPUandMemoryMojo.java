@@ -29,7 +29,7 @@ import oshi.hardware.HardwareAbstractionLayer;
  * whatever version is appropriate). Usually, though, the plugin would just be configured to run as a part of the Maven
  * lifecycle.</p>
  */
-@Mojo(name = MojoNames.SET_CPUMEM_PROPERTIES, defaultPhase = LifecyclePhase.INITIALIZE)
+@Mojo(name = MojoNames.SET_CPUMEM_PROPERTIES, threadSafe = true, defaultPhase = LifecyclePhase.INITIALIZE)
 public class CPUandMemoryMojo extends AbstractMojo {
 
     /**

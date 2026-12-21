@@ -32,7 +32,7 @@
   <entry key="MVN-119">BEGIN GENERATED CODE</entry>
   <entry key="MVN-120">The mime.types file was not found in the expected place</entry>
   <entry key="MVN-121">Failed to parse maven-metadata.xml file: {}</entry>
-  <entry key="MVN-122">Failed to find snapshot timestamp in response: {}</entry>
+  <entry key="MVN-122">Failed to find snapshot timestamp in the metadata at: {}</entry>
   <entry key="MVN-123">Discovered XML resource bundle file: {}</entry>
   <entry key="MVN-124">Writing resource bundle properties file: {}</entry>
   <entry key="MVN-125">Writing '{}' to '{}'</entry>
@@ -67,5 +67,6 @@
   <entry key="MVN-154">The media types that correspond to the supplied type class</entry>
   <entry key="MVN-155">Gets a list of media types that correspond to the supplied class.</entry>
   <entry key="MVN-156">aHint A hint as to what class of media type we want</entry>
+  <entry key="MVN-157">Snapshot repository URL doesn't use HTTPS, so its response could be tampered with: {}</entry>
 
 </properties>

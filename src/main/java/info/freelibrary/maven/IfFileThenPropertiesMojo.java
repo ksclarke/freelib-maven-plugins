@@ -19,7 +19,7 @@ import info.freelibrary.util.LoggerFactory;
 /**
  * A Maven mojo that can insert properties into the build as a result of checking the existence of a file.
  */
-@Mojo(name = MojoNames.CHECK_FILE_SET_PROPERTY, defaultPhase = LifecyclePhase.INITIALIZE)
+@Mojo(name = MojoNames.CHECK_FILE_SET_PROPERTY, threadSafe = true, defaultPhase = LifecyclePhase.INITIALIZE)
 public class IfFileThenPropertiesMojo extends AbstractMojo {
 
     /**

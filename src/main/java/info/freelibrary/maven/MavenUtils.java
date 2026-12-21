@@ -7,11 +7,20 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import javax.xml.XMLConstants;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.spi.LocationAwareLogger;
+import org.xml.sax.SAXException;
+import org.xml.sax.XMLReader;
+import org.xml.sax.helpers.DefaultHandler;
 
 import info.freelibrary.util.warnings.PMD;
+
+import nu.xom.Builder;
 
 /**
  * Maven related utilities.
@@ -49,10 +58,43 @@ public final class MavenUtils {
     private static final Logger LOGGER = LoggerFactory.getLogger(MavenUtils.class);
 
     /**
+     * A SAX feature that makes the parser reject any document containing a DOCTYPE declaration.
+     */
+    private static final String DISALLOW_DOCTYPE = "http://apache.org/xml/features/disallow-doctype-decl";
+
+    /**
      * Creates a new Maven utilities instance.
      */
     private MavenUtils() {
         // This intentionally left empty
+    }
+
+    /**
+     * Returns a XOM builder that rejects documents with a DOCTYPE declaration. XOM always turns external entity
+     * resolution on, so refusing DOCTYPEs (where entities have to be declared) is what protects against XML external
+     * entity (XXE) attacks. None of the XML files our mojos read (POMs, Maven repository metadata) needs a DOCTYPE.
+     *
+     * @return A XOM builder that's safe to use with untrusted XML
+     * @throws IllegalStateException If the JDK's XML parser can't be configured securely
+     */
+    public static Builder getSafeXmlBuilder() {
+        try {
+            final SAXParserFactory factory = SAXParserFactory.newInstance();
+
+            factory.setNamespaceAware(true);
+            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            factory.setFeature(DISALLOW_DOCTYPE, true);
+
+            final XMLReader reader = factory.newSAXParser().getXMLReader();
+
+            // Without a handler of its own, the JDK parser prints every fatal error to stderr before XOM gets to throw
+            // it as a ParsingException; DefaultHandler throws fatal errors without printing them
+            reader.setErrorHandler(new DefaultHandler());
+
+            return new Builder(reader);
+        } catch (final ParserConfigurationException | SAXException details) {
+            throw new IllegalStateException(details.getMessage(), details);
+        }
     }
 
     /**
