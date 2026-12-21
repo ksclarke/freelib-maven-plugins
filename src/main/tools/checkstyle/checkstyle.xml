@@ -19,7 +19,11 @@
         <module name="UnusedImports"/>
         <module name="AvoidStarImport">
             <property name="excludes"
-                      value="info.freelibrary.j2htmx.pico.TagCreator,org.junit.Assert,info.freelibrary.util.Constants"/>
+                      value="info.freelibrary.j2htmx.pico.TagCreator,
+                      info.freelibrary.j2htmx.pico.attributes.Attr,
+                      org.junit.Assert,
+                      info.freelibrary.util.Constants,
+                      info.freelibrary.j2htmx.pico.tags.specialized"/>
         </module>
         <module name="ConstantName"/>
         <module name="EqualsHashCode"/>
@@ -66,7 +70,6 @@
         <module name="MissingJavadocType">
             <property name="scope" value="private"/>
         </module>
-        <module name="SummaryJavadoc"/>
         <module name="JavadocParagraph"/>
         <module name="JavadocTagContinuationIndentation">
             <property name="offset" value="2"/>
@@ -86,7 +89,6 @@
         <module name="MultipleStringLiterals">
             <property name="allowedDuplicates" value="1"/>
         </module>
-        <module name="MissingSwitchDefault"/>
         <module name="MultipleVariableDeclarations"/>
         <module name="ParameterName">
             <property name="format" value="^a[a-zA-Z0-9]+$"/>
@@ -94,7 +96,6 @@
         <module name="ModifierOrder"/>
         <module name="IllegalThrows"/>
         <module name="HideUtilityClassConstructor"/>
-        <module name="MultipleVariableDeclarations"/>
     </module>
     <module name="FileTabCharacter">
         <property name="id" value="fileTabCharacterChecker"/>

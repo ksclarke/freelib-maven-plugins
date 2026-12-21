@@ -6,11 +6,15 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write # To create and update the draft release
+  pull-requests: read # To read merged PRs for the release notes
+
 jobs:
   draft-release-notes:
     runs-on: ubuntu-latest
     steps:
-      - uses: release-drafter/release-drafter@v5
+      - uses: release-drafter/release-drafter@09c613e259eb8d4e7c81c2cb00618eb5fc4575a7 # v5.25.0
         with:
           config-name: configs/release-drafter.yml
         env:

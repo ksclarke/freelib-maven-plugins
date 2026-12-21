@@ -4,6 +4,7 @@ package info.freelibrary.maven;
 import static info.freelibrary.util.Constants.EMPTY;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Properties;
 
@@ -19,7 +20,6 @@ import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.StringUtils;
 
-import nu.xom.Builder;
 import nu.xom.Document;
 import nu.xom.Nodes;
 import nu.xom.ParsingException;
@@ -27,7 +27,7 @@ import nu.xom.ParsingException;
 /**
  * Sets the URL of a Maven artifact's latest snapshot version to a build property.
  */
-@Mojo(name = MojoNames.SET_SNAPSHOT_URL, defaultPhase = LifecyclePhase.VALIDATE)
+@Mojo(name = MojoNames.SET_SNAPSHOT_URL, threadSafe = true, defaultPhase = LifecyclePhase.VALIDATE)
 public class LatestSnapshotURLMojo extends AbstractMojo {
 
     /**
@@ -47,7 +47,7 @@ public class LatestSnapshotURLMojo extends AbstractMojo {
 
     /**
      * A pattern for the repo URL (i.e. {repo}/{group}/{artifact}/{version}). The "repo" part of the pattern should
-     * include the HTTP(S) protocol (e.g. https://s01.oss.sonatype.org/content/repositories/snapshots).
+     * include the HTTP(S) protocol (e.g. https://central.sonatype.com/repository/maven-snapshots).
      */
     private static final String REPO_URL_PATTERN = "{}/{}/{}/{}";
 
@@ -76,10 +76,10 @@ public class LatestSnapshotURLMojo extends AbstractMojo {
 
     /**
      * The base URL of the snapshot repository. The default value is:
-     * https://s01.oss.sonatype.org/content/repositories/snapshots.
+     * https://central.sonatype.com/repository/maven-snapshots.
      */
     @Parameter(alias = Config.SNAPSHOT_REPO_URL, property = Config.SNAPSHOT_REPO_URL,
-            defaultValue = "https://s01.oss.sonatype.org/content/repositories/snapshots")
+            defaultValue = "https://central.sonatype.com/repository/maven-snapshots")
     protected String myRepoURL;
 
     /**
@@ -96,6 +96,10 @@ public class LatestSnapshotURLMojo extends AbstractMojo {
         Objects.requireNonNull(myArtifact);
         Objects.requireNonNull(myVersion);
         Objects.requireNonNull(myGroup);
+
+        if (trim(myRepoURL).toLowerCase(Locale.ROOT).startsWith("http://")) {
+            LOGGER.warn(MessageCodes.MVN_157, myRepoURL);
+        }
 
         url = new MavenURL(trim(myGroup).replace('.', SLASH), trim(myArtifact), trim(myVersion), trim(myRepoURL));
 
@@ -221,15 +225,16 @@ public class LatestSnapshotURLMojo extends AbstractMojo {
             final Metadata metadata;
 
             try {
-                final Builder parser = new Builder();
-                final Document doc = parser.build(getMetadataURL());
+                final String metadataURL = getMetadataURL();
+                final Document doc = MavenUtils.getSafeXmlBuilder().build(metadataURL);
                 final Nodes nodes = doc.query("/metadata/versioning/snapshot");
 
+                // Don't echo the response in the message; it's from a remote server and could contain anything
                 if (nodes.size() <= 0) {
-                    throw new MojoFailureException(LOGGER.getMessage(MessageCodes.MVN_122, doc.toXML()));
+                    throw new MojoFailureException(LOGGER.getMessage(MessageCodes.MVN_122, metadataURL));
                 }
 
-                metadata = getLatestSnapshot(nodes);
+                metadata = getLatestSnapshot(nodes, metadataURL);
             } catch (final ParsingException details) {
                 throw new MojoFailureException(LOGGER.getMessage(MessageCodes.MVN_121, details.getMessage()), details);
             } catch (final IOException details) {
@@ -244,10 +249,12 @@ public class LatestSnapshotURLMojo extends AbstractMojo {
          * Extracts the snapshot version and build number metadata from the supplied node array.
          *
          * @param aMetadataNodes An array of nodes containing the metadata we want
+         * @param aMetadataURL The URL the metadata was retrieved from
          * @return The extracted metadata
          * @throws MojoFailureException If the supplied nodes do not contain the expected metadata
          */
-        private Metadata getLatestSnapshot(final Nodes aMetadataNodes) throws MojoFailureException {
+        private Metadata getLatestSnapshot(final Nodes aMetadataNodes, final String aMetadataURL)
+                throws MojoFailureException {
             final Nodes buildNumberNodes = aMetadataNodes.get(0).query("buildNumber");
             final Nodes versionNodes = aMetadataNodes.get(0).query("timestamp");
 
@@ -258,7 +265,7 @@ public class LatestSnapshotURLMojo extends AbstractMojo {
                 return new Metadata().setBuildNumber(buildNumber).setSnapshotVersion(snapshotVersion);
             }
 
-            throw new MojoFailureException(LOGGER.getMessage(MessageCodes.MVN_122, aMetadataNodes.toString()));
+            throw new MojoFailureException(LOGGER.getMessage(MessageCodes.MVN_122, aMetadataURL));
         }
 
         /**

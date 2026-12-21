@@ -52,7 +52,7 @@ import org.jspecify.annotations.Nullable;
  * A Maven mojo that generates an enum of pre-configured mime-types, adding any addition ones (with extensions) found in
  * the system's <code>/etc/mime.types</code> file.
  */
-@Mojo(name = MojoNames.GENERATE_MEDIATYPE, defaultPhase = LifecyclePhase.GENERATE_SOURCES)
+@Mojo(name = MojoNames.GENERATE_MEDIATYPE, threadSafe = true, defaultPhase = LifecyclePhase.GENERATE_SOURCES)
 @SuppressWarnings({ PMD.EXCESSIVE_IMPORTS, Checkstyle.MULTIPLE_STRING_LITERALS, PMD.TOO_MANY_STATIC_IMPORTS })
 public class MediaTypeMojo extends AbstractMojo {
 

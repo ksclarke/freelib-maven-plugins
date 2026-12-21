@@ -42,9 +42,9 @@
   <properties>
     <!-- Project-specific dependencies -->
     <xom.version>1.4.6</xom.version>
-    <maven.version>3.10.0</maven.version>
-    <oshi.core.version>7.7.0</oshi.core.version>
-    <freelib.utils.version>6.0.1</freelib.utils.version>
+    <maven.version>3.9.16</maven.version>
+    <oshi.core.version>7.9.0</oshi.core.version>
+    <freelib.utils.version>6.0.2</freelib.utils.version>
     <maven.plugin.version>3.16.0</maven.plugin.version>
     <slf4j.simple.logger.version>2.0.20</slf4j.simple.logger.version>
 
@@ -53,7 +53,7 @@
 
     <!-- Our Maven mojo dependencies -->
     <roaster.version>2.31.1.Final</roaster.version>
-    <plexus.utils.version>4.1.0</plexus.utils.version>
+    <plexus.utils.version>4.3.0</plexus.utils.version>
 
     <!-- Annotation dependencies -->
     <jspecify.version>1.0.1</jspecify.version>
@@ -61,8 +61,8 @@
     <!-- Test dependencies -->
     <test.harness.version>3.5.1</test.harness.version>
 
-    <testLogLevel>DEBUG</testLogLevel>
-    <logLevel>DEBUG</logLevel>
+    <testLogLevel>ERROR</testLogLevel>
+    <logLevel>ERROR</logLevel>
   </properties>
 
   <dependencies>
@@ -313,6 +313,10 @@
           </excludes>
           <!--suppress UnresolvedMavenProperty -->
           <argLine>${jacoco.agent.arg}</argLine>
+          <systemPropertyVariables>
+            <!-- Tests log through slf4j-simple (not Logback), so its level has to be set this way -->
+            <org.slf4j.simpleLogger.defaultLogLevel>${testLogLevel}</org.slf4j.simpleLogger.defaultLogLevel>
+          </systemPropertyVariables>
         </configuration>
       </plugin>
       <plugin>
@@ -321,11 +325,33 @@
     </plugins>
   </build>
 
+  <profiles>
+    <!-- Maven 3.x's test container uses Guice 5, which calls sun.misc.Unsafe; JDK 24+ warns about that unless allowed.
+      The flag only exists on JDK 23+, so it can't be set unconditionally while JDK 21/22 builds are supported. -->
+    <profile>
+      <id>jdk24-plus-unsafe-access</id>
+      <activation>
+        <jdk>[24,)</jdk>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <!--suppress UnresolvedMavenProperty -->
+              <argLine>${jacoco.agent.arg} --sun-misc-unsafe-memory-access=allow</argLine>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+
   <!-- Pulls in standard FreeLibrary Project configuration options -->
   <parent>
     <artifactId>freelib-parent</artifactId>
     <groupId>info.freelibrary</groupId>
-    <version>14.3.1</version>
+    <version>14.4.1</version>
   </parent>
 
 </project>

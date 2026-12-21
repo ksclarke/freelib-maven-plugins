@@ -20,7 +20,6 @@ import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
 import info.freelibrary.util.StringUtils;
 
-import nu.xom.Builder;
 import nu.xom.Document;
 import nu.xom.Element;
 import nu.xom.Elements;
@@ -30,7 +29,7 @@ import nu.xom.Serializer;
 /**
  * A Maven mojo that initializes a project template.
  */
-@Mojo(name = MojoNames.TEMPLATE_INIT, defaultPhase = LifecyclePhase.INITIALIZE)
+@Mojo(name = MojoNames.TEMPLATE_INIT, threadSafe = true, defaultPhase = LifecyclePhase.INITIALIZE)
 public class TemplateInitMojo extends AbstractMojo {
 
     /**
@@ -129,7 +128,7 @@ public class TemplateInitMojo extends AbstractMojo {
         if (!myExecutionShouldBeSkipped) {
             try {
                 final File pomFile = myProject.getFile();
-                final Document pom = new Builder().build(pomFile);
+                final Document pom = MavenUtils.getSafeXmlBuilder().build(pomFile);
                 final Element root = pom.getRootElement();
                 final Element properties = getProperties(root);
                 final Elements modules = root.getChildElements("modules", XMLNS);
@@ -242,7 +241,7 @@ public class TemplateInitMojo extends AbstractMojo {
      */
     private void updateChildPOM() throws ParsingException, IOException {
         final File pomFile = Path.of(myProject.getBasedir().toString(), myModuleName, "pom.xml").toFile();
-        final Document pom = new Builder().build(pomFile);
+        final Document pom = MavenUtils.getSafeXmlBuilder().build(pomFile);
         final Element root = pom.getRootElement();
         final Element artifactId = root.getFirstChildElement(ARTIFACT_ID, XMLNS);
         final Element groupId = root.getFirstChildElement(GROUP_ID, XMLNS);

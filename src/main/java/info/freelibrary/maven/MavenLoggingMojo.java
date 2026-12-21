@@ -44,7 +44,7 @@ import info.freelibrary.util.LoggerFactory;
  * </code>
  * </pre>
  */
-@Mojo(name = MojoNames.CONFIGURE_LOGGING)
+@Mojo(name = MojoNames.CONFIGURE_LOGGING, threadSafe = true)
 @SuppressWarnings({ "PMD.CommentSize" })
 public class MavenLoggingMojo extends AbstractMojo {
 

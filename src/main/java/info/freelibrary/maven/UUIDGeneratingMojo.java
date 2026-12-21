@@ -18,7 +18,7 @@ import info.freelibrary.util.LoggerFactory;
 /**
  * A Maven mojo that can generate UUIDs as a part of the build process.
  */
-@Mojo(name = MojoNames.SET_UUID_PROPERTY, defaultPhase = LifecyclePhase.INITIALIZE)
+@Mojo(name = MojoNames.SET_UUID_PROPERTY, threadSafe = true, defaultPhase = LifecyclePhase.INITIALIZE)
 public class UUIDGeneratingMojo extends AbstractMojo {
 
     /**

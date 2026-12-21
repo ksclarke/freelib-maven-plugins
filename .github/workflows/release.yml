@@ -5,6 +5,9 @@ on:
   release:
     types: [ published ]
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     name: Maven Artifact Publisher
@@ -42,5 +45,7 @@ jobs:
           MAVEN_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.BUILD_PASSPHRASE }}
           MAVEN_GPG_KEY: ${{ secrets.BUILD_KEY }}
+          # Passed through the environment so the tag name can't inject shell commands into this script
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          mvn -V -B -ntp deploy -Prelease -Drevision="${{ github.event.release.tag_name }}"
+          mvn -V -B -ntp deploy -Prelease -Drevision="$RELEASE_TAG"

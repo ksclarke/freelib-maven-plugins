@@ -21,7 +21,7 @@ import info.freelibrary.util.FileUtils;
 /**
  * A Maven plugin to set file permissions on a project file (probably one created by the build).
  */
-@Mojo(name = MojoNames.SET_FILE_PERMS)
+@Mojo(name = MojoNames.SET_FILE_PERMS, threadSafe = true)
 public class FilePermissionsMojo extends AbstractMojo {
 
     /**
