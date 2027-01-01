@@ -1,11 +1,7 @@
 
 package info.freelibrary.maven;
 
-import static info.freelibrary.util.Constants.EOL;
-import static info.freelibrary.util.Constants.PERIOD;
-import static info.freelibrary.util.Constants.QUOTE;
-import static info.freelibrary.util.Constants.SLASH;
-import static info.freelibrary.util.Constants.SPACE;
+import static info.freelibrary.util.Constants.*;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -51,7 +47,7 @@ import org.jspecify.annotations.Nullable;
  * the system's <code>/etc/mime.types</code> file.
  */
 @Mojo(name = MojoNames.GENERATE_MEDIATYPE, threadSafe = true, defaultPhase = LifecyclePhase.GENERATE_SOURCES)
-@SuppressWarnings({ PMD.EXCESSIVE_IMPORTS, Checkstyle.MULTIPLE_STRING_LITERALS, PMD.TOO_MANY_STATIC_IMPORTS })
+@SuppressWarnings({ PMD.EXCESSIVE_IMPORTS, Checkstyle.MULTIPLE_STRING_LITERALS })
 public class MediaTypeMojo extends AbstractMojo {
 
     /** A static value for the enumeration's class name. */
@@ -555,7 +551,7 @@ public class MediaTypeMojo extends AbstractMojo {
         aMediaTypeList.forEach(entry -> {
             final EnumConstantSource enumConstant = source.addEnumConstant();
             final String[] exts = entry.getExts();
-            final String pattern = StringUtils.repeat("\"{}\", ", exts.length);
+            final String pattern = "\"{}\", ".repeat(exts.length);
             final String array = StringUtils.format(pattern.substring(0, pattern.length() - 2), exts);
             final String arrayArg = StringUtils.format("new String[] { {} }", array);
 
