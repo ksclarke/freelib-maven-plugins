@@ -2,7 +2,6 @@
 package info.freelibrary.maven;
 
 import static info.freelibrary.util.Constants.EOL;
-import static info.freelibrary.util.Constants.HASH;
 import static info.freelibrary.util.Constants.PERIOD;
 import static info.freelibrary.util.Constants.QUOTE;
 import static info.freelibrary.util.Constants.SLASH;
@@ -39,7 +38,6 @@ import org.jboss.forge.roaster.model.source.JavaDocSource;
 import org.jboss.forge.roaster.model.source.JavaEnumSource;
 import org.jboss.forge.roaster.model.source.MethodSource;
 
-import info.freelibrary.util.FileUtils;
 import info.freelibrary.util.I18nRuntimeException;
 import info.freelibrary.util.Logger;
 import info.freelibrary.util.LoggerFactory;
@@ -167,7 +165,11 @@ public class MediaTypeMojo extends AbstractMojo {
                                 return Optional.of(mediaType);
                             }
 
-                            if (chosenMediaType == null) { chosenMediaType = mediaType; }
+                            // Without a match for the hint, only a generic type is used; not, say, audio for an image
+                            if (chosenMediaType == null
+                                    && (hint == null || mediaType.toString().startsWith("application/"))) {
+                                chosenMediaType = mediaType;
+                            }
                         }
                     }
                 }
@@ -193,6 +195,36 @@ public class MediaTypeMojo extends AbstractMojo {
         javadoc.addTagValue(PARAM_TAG, LOGGER.getMessage(MessageCodes.MVN_141));
         javadoc.addTagValue(RETURN_TAG, LOGGER.getMessage(MessageCodes.MVN_139));
         javadoc.setText(LOGGER.getMessage(MessageCodes.MVN_140) + EOL + STAR);
+    }
+
+    /**
+     * Adds a method that gets a media type from the extension of the last part of a path to the supplied Java source.
+     *
+     * @param aSource A Java source object
+     */
+    private void addFromPathMethod(final JavaEnumSource aSource) {
+        final JavaDocSource<MethodSource<JavaEnumSource>> javadoc;
+
+        final String method = """
+            private static Optional<MediaType> fromPath(@Nullable final String aPath, @Nullable final String aHint) {
+                final String path = String.valueOf(aPath);
+                final String name = path.substring(path.lastIndexOf('/') + 1);
+                final int index = name.lastIndexOf('.');
+
+                // A path can end with another URI, whose host doesn't have an extension
+                if (index == -1 || path.endsWith(\"://\" + name)) {
+                    return Optional.empty();
+                }
+
+                return fromExt(name.substring(index + 1), aHint);
+            }
+            """;
+
+        javadoc = aSource.addMethod(method).getJavaDoc();
+        javadoc.addTagValue(PARAM_TAG, LOGGER.getMessage(MessageCodes.MVN_158));
+        javadoc.addTagValue(PARAM_TAG, LOGGER.getMessage(MessageCodes.MVN_156));
+        javadoc.addTagValue(RETURN_TAG, LOGGER.getMessage(MessageCodes.MVN_159));
+        javadoc.setText(LOGGER.getMessage(MessageCodes.MVN_160) + EOL + STAR);
     }
 
     /**
@@ -384,37 +416,16 @@ public class MediaTypeMojo extends AbstractMojo {
      */
     private void addParseUriMethodWithHint(final JavaEnumSource aSource) {
         final JavaDocSource<MethodSource<JavaEnumSource>> javadoc;
-        final String method = StringUtils.format("""
+        final String method = """
             public static Optional<MediaType> parse(final URI aURI, @Nullable final String aHint) {
-                final String fragment = '{}' + aURI.getFragment();
-                final String ext;
-                final int index;
+                final String path = aURI.isOpaque() ? aURI.getSchemeSpecificPart() : aURI.getPath();
 
-                String uri = aURI.toString();
-
-                if ((index = uri.indexOf(fragment)) != -1) {
-                    uri = uri.substring(0, index);
-                }
-
-                ext = StringUtils.trimToNull(FileUtils.getExt(uri));
-
-                if (ext != null) {
-                    return fromExt(ext, aHint);
-                }
-
-                return fromString(uri);
+                // Some image servers have the image's path in the query; the host never has an extension
+                return fromPath(path, aHint).or(() -> fromPath(aURI.getQuery(), aHint)).or(() -> fromString(path));
             }
-            """, HASH);
+            """;
 
         // Add necessary imports
-        if (!aSource.hasImport(StringUtils.class)) {
-            aSource.addImport(StringUtils.class);
-        }
-
-        if (!aSource.hasImport(FileUtils.class)) {
-            aSource.addImport(FileUtils.class);
-        }
-
         if (!aSource.hasImport(URI.class)) {
             aSource.addImport(URI.class);
         }
@@ -561,6 +572,7 @@ public class MediaTypeMojo extends AbstractMojo {
         addFromStringMethod(source);
         addFromExtMethod(source);
         addFromExtMethodWithHint(source);
+        addFromPathMethod(source);
         addGetTypesMethod(source);
         addParseStringMethod(source);
         addParseStringMethodWithHint(source);
