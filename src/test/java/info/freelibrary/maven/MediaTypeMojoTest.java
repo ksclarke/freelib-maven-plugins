@@ -65,7 +65,8 @@ public class MediaTypeMojoTest extends BetterAbstractMojoTestCase {
     @Test
     public void testGeneratedParse() throws Exception {
         // Each line has a URI, a hint and the expected media type; a dash means there isn't one. A host isn't a file
-        // name, and only a generic type is used when a hint doesn't match any of an extension's types.
+        // name, and only a generic type is used when a hint doesn't match any of an extension's types. An m4a file may
+        // be AAC or ALAC, which are both in an MP4 container, so its type is the container's.
         final String none = "-";
         final String tests = """
             https://example.org/a/i.jpg - image/jpeg
@@ -87,6 +88,19 @@ public class MediaTypeMojoTest extends BetterAbstractMojoTestCase {
             https://example.org/a.mp4 video video/mp4
             https://example.org/a.mp4 image -
             https://example.org/a.pdf image application/pdf
+            https://example.org/a.m4a - audio/mp4
+            https://example.org/a.m4a audio audio/mp4
+            audio/alac - audio/alac
+            https://example.org/a.glb model model/gltf-binary
+            https://example.org/a.GLB - model/gltf-binary
+            https://example.org/a.gltf model model/gltf+json
+            https://example.org/a.obj model model/obj
+            https://example.org/a.mtl model model/mtl
+            https://example.org/a.stl model model/stl
+            https://example.org/a.3mf model model/3mf
+            https://example.org/a.usdz model model/vnd.usdz+zip
+            https://example.org/a.step model model/step
+            https://example.org/a.x3d model model/x3d+xml
             """;
         final Path dir = Files.createTempDirectory("media-type");
         final Properties props =
