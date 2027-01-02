@@ -215,12 +215,12 @@ application/zip                         zip
 audio/3gpp                              3gpp
 audio/3gp2                              3gp2
 audio/3gpp2                             3gpp2
-audio/alac                              m4a                             
 audio/basic                             au snd
 audio/csound                            csd orc sco
 audio/flac                              flac
 audio/midi                              mid midi kar
-audio/mp4                               mp4 mp4a
+audio/mp4                               mp4 mp4a m4a
+audio/alac                              m4a
 audio/mpeg                              mp3 mpga mpega mp2 m4a
 audio/ogg                               ogg oga opus spx
 audio/vnd.dece.audio                    uva
@@ -295,13 +295,26 @@ image/x-rgb                             rgb
 image/x-xbitmap                         xbm
 image/x-xpixmap                         xpm
 message/rfc822                          eml
+model/3mf                               3mf
+model/e57                               e57
+model/gltf+json                         gltf
+model/gltf-binary                       glb
 model/iges                              igs iges
 model/mesh                              msh mesh silo
+model/mtl                               mtl
+model/obj                               obj
+model/step                              stp step
+model/stl                               stl
+model/u3d                               u3d
 model/vnd.collada+xml                   dae
-model/vnd.gdl                           gdl
 model/vnd.dwf                           dwf
+model/vnd.gdl                           gdl
 model/vnd.gtw                           gtw
+model/vnd.usda                          usda
+model/vnd.usdz+zip                      usdz
 model/vrml                              wrl vrml
+model/x3d+xml                           x3d x3dz
+model/x3d-vrml                          x3dv x3dvz
 text/calendar                           ics icz
 text/css                                css
 text/csv                                csv
